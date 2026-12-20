@@ -1,0 +1,11 @@
+venv/
+.idea/
+.pytest_cache/
+__pycache__/
+report.md
+
+server/accounts.lck
+server/accounts.log
+server/accounts.properties
+server/accounts.script
+server/accounts.tmp/
