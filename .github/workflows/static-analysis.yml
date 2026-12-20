@@ -19,6 +19,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install dependencies and analyzers
         run: |
           python -m pip install --upgrade pip
@@ -56,7 +62,25 @@ jobs:
         run: bash ci/run_check.sh "7. bandit" bandit -r src
 
       - name: 8. pytest
-        run: bash ci/run_check.sh "8. pytest" pytest
+        run: |
+          java -jar server/HomeTask04Java.jar > server.log 2>&1 &
+          server_pid=$!
+
+          for i in {1..20}; do
+            if curl --silent --output /dev/null http://localhost:7000/; then
+              break
+            fi
+            sleep 1
+          done
+
+          if ! curl --silent --output /dev/null http://localhost:7000/; then
+            cat server.log
+            exit 1
+          fi
+
+          bash ci/run_check.sh "8. pytest" pytest
+
+          kill $server_pid
 
       - name: Publish report
         if: always()
